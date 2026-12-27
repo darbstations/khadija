@@ -89,16 +89,21 @@ def build_html(D):
     r = D["rule"]
     H.append("<h2>① المعيار — ما الذي يقرّر محطةً أم ساحة</h2>")
     H.append(f'<div class="rule"><div style="border-right:2pt solid #1F5E4A">'
-             f'<b style="color:#1F5E4A">محطة — تبيع لتيّارٍ يمرّ</b>{r["station"]}</div>'
+             f'<b style="color:#1F5E4A">تصلح محطةً إذا…</b>{r["station"]}</div>'
              f'<div style="border-right:2pt solid #A8681A">'
-             f'<b style="color:#A8681A">ساحة — تبيع لتيّارٍ يمكث</b>{r["yard"]}</div></div>')
-    H.append(f'<div class="note"><b>والبوّابةُ مقيسة:</b> {r["gate"]}. '
-             f'و{r["units"]}. '
-             f'فإن لم يحمل الطريقُ محطةً لم يحمل ساحةً — لأنّ مستأجرَ الساحةِ '
-             f'يشتري التيّارَ نفسَه الذي تبيعه المضخّة.</div>')
+             f'<b style="color:#A8681A">تصلح ساحةً إذا…</b>{r["yard"]}</div></div>')
+    H.append(f'<div class="note">{r["why"]}</div>')
+    L = D["ladder"]
+    H.append(f'<h2>② {L["title"]}</h2>')
+    H.append('<table><tr><th style="width:42%">المحطةُ تبيع</th>'
+             '<th>كم وحدةً مؤجَّرةً نجد عندها</th></tr>')
+    for a, b in L["rows"]:
+        H.append(f'<tr><td class="k">{a}</td><td class="r">{b}</td></tr>')
+    H.append("</table>")
+    H.append(f'<div class="note warn"><b>وانتبه:</b> {L["caveat"]}</div>')
 
     # ② القراءة الموقعية
-    H.append("<h2>② قراءةُ المواقع — من فكِّ روابطِ الخرائط</h2>")
+    H.append("<h2>③ قراءةُ المواقع — من فكِّ روابطِ الخرائط</h2>")
     H.append('<table><tr><th>الموقع</th><th>المدينة</th><th>م²</th>'
              '<th>أقربُ منافس</th><th>≤١كم</th><th>≤٢كم</th><th>≤٣كم</th>'
              '<th>مطاعم</th><th>مستودعات</th><th>مدارس</th><th>فنادق</th>'
@@ -120,7 +125,7 @@ def build_html(D):
              'والخمسةُ الباقيةُ دقيقةٌ من الرابطِ نفسِه.</div>')
 
     # ③ القرارات
-    H.append('<h2>③ القرارُ موقعاً موقعاً — والبياناتُ في جدول ②</h2>')
+    H.append('<h2>④ القرارُ موقعاً موقعاً — والأرقامُ في الجدولِ أعلاه</h2>')
     for s in S:
         col, bg, lab = V[s["verdict"]]
         H.append(f'<div class="site"><div class="t">'
@@ -135,8 +140,8 @@ def build_html(D):
         H.append("</div>")
 
     # ④ قاعدة الأنشطة
-    H.append("<h2>④ قاعدةُ الأنشطةِ في أيِّ ساحة — بالإشغالِ المقيس</h2>")
-    H.append('<table><tr><th>الصيغة</th><th>الإشغالُ على المشغَّلة</th>'
+    H.append("<h2>⑤ أيُّ الأنشطةِ في الساحة — بما امتلأ فعلاً عندنا</h2>")
+    H.append('<table><tr><th>النشاط</th><th>كم منها مؤجَّرٌ في محطاتِنا المشغَّلة</th>'
              '<th>الحكم</th></tr>')
     for nm, occ, note in D["formats"]:
         bad = "محلات" in nm
@@ -151,7 +156,14 @@ def build_html(D):
              f'فأيُّ ساحةٍ تُضاف قبل بيعِ هذه تُضاف للعمودِ الخطأ.</div>')
 
     # ⑤ ما ينقص
-    H.append("<h2>⑤ ما ينقص — ولا يُملأ بتقدير</h2>")
+    H.append("<h2>⑥ من أين جاء كلُّ رقمٍ في هذه الورقة</h2>")
+    H.append('<table><tr><th style="width:26%">المصدر</th><th>ما جاء منه</th></tr>')
+    for nm, what in D["sources"]:
+        H.append(f'<tr><td class="k">{nm}</td><td class="r">{what}</td></tr>')
+    H.append("</table>")
+    H.append('<div class="note">ولا شيءَ غيرُها: <b>لم نزر موقعاً، ولا نملك '
+             'عدّادَ حركةٍ لأيٍّ منها.</b></div>')
+    H.append("<h2>⑦ ما ينقص — ولا يُملأ بتقدير</h2>")
     H.append('<table><tr><th>المُدخَل</th><th>المالك</th><th>أثرُه</th></tr>')
     for k, own, eff in D["missing"]:
         H.append(f'<tr><td class="k">{k}</td><td>{own}</td>'
